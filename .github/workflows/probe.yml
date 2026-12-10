@@ -1,0 +1,55 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test | svc | probe | thumbs"
+        default: "test"
+      limit:
+        description: "how many hosts"
+        default: "50"
+      ports:
+        description: "svc ports override"
+        default: ""
+
+concurrency: probe
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: state
+        if: inputs.mode != 'test'
+        run: |
+          git fetch --depth=1 origin state || true
+          mkdir -p .cache
+          git show origin/state:state/cams.db > .cache/cams.db 2>/dev/null || true
+      - name: test
+        if: inputs.mode == 'test'
+        run: python3 tools/ci_test.py
+      - name: svc
+        if: inputs.mode == 'svc'
+        run: python3 camcollect.py svc --limit ${{ inputs.limit }} --workers 8 ${PORTS}
+        env:
+          PORTS: ${{ inputs.ports && format('--ports {0}', inputs.ports) || '' }}
+      - name: probe
+        if: inputs.mode == 'probe'
+        run: python3 camcollect.py probe --limit ${{ inputs.limit }} --workers 10
+      - name: thumbs
+        if: inputs.mode == 'thumbs'
+        run: python3 camcollect.py thumbs --every 1 --workers 8
+      - name: save state
+        if: inputs.mode != 'test'
+        run: |
+          mkdir -p state
+          cp .cache/cams.db state/cams.db || true
+          git config user.name runner
+          git config user.email runner@users.noreply.github.com
+          git checkout -B state
+          git add -f state/cams.db
+          git commit -m "state $(date -u +%FT%TZ)" || true
+          git push -f origin state
