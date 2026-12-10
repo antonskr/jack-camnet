@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.cache/
+dossier.html
+proxies.txt
+.cache/
+dist/
+__pycache__/
+*.pyc

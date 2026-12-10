@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>открытые камеры</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0f12; color: #d7dbe0;
+         font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { padding: 14px 22px 10px; display: flex; gap: 14px; align-items: center;
+           flex-wrap: wrap; border-bottom: 1px solid #1d222a; position: sticky; top: 0;
+           background: #0d0f12; z-index: 2; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .3px; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button.on { background: #1c2a22; border-color: #2b8659; color: #d6ffe8; }
+  #q { width: 180px; }
+  .pager { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .pager .pos { color: #6b7683; font-size: 12px; }
+  #grid { display: grid; gap: 14px; padding: 18px 22px 40px;
+          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .card { background: #14181e; border: 1px solid #20262f; border-radius: 10px;
+          overflow: hidden; display: flex; flex-direction: column; }
+  .card.open { border-color: #24523a; }
+  .thumb { position: relative; aspect-ratio: 4 / 3; background: #0a0c0f;
+           display: grid; place-items: center; cursor: pointer; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .msg { color: #55606d; font-size: 12px; padding: 8px; text-align: center; }
+  .badge { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 5px;
+           font-size: 11px; font-weight: 600; letter-spacing: .4px; }
+  .badge.open { background: #1d6b45; color: #d6ffe8; }
+  .badge.locked { background: #2a313b; color: #9aa5b1; }
+  .badge.new, .badge.unreach { background: #333a44; color: #9aa5b1; }
+  .body { padding: 10px 12px 12px; }
+  .title { font-weight: 600; margin-bottom: 3px; }
+  .meta { color: #7b8794; font-size: 12px; font-family: ui-monospace, monospace;
+          word-break: break-all; }
+  .where { color: #7fa6c8; font-size: 12px; margin-top: 4px; }
+  .where a { color: #5d87ab; }
+  .desc { color: #98a3af; font-size: 12px; margin-top: 6px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 6px;
+           border: 1px solid #2c3541; background: #1c232c; color: #cfd6de; cursor: pointer; }
+  button:hover { background: #232c37; }
+  button.primary { background: #1d6b45; border-color: #2b8659; color: #eafff3; }
+  form { display: none; gap: 6px; margin-top: 10px; }
+  form.show { display: flex; }
+  input, select { padding: 5px 8px; border-radius: 6px; border: 1px solid #2c3541;
+          background: #0f1318; color: #d7dbe0; font-size: 12px; min-width: 0; }
+  form input { flex: 1; }
+  .status { font-size: 11px; margin-top: 6px; color: #7b8794; min-height: 14px; }
+  .status.err { color: #e0837a; }
+  .status.ok { color: #63c08c; }
+  dialog { border: none; padding: 0; background: transparent; }
+  dialog::backdrop { background: #000a; }
+  .viewer { width: min(92vw, 1100px); background: #14181e; border: 1px solid #20262f;
+            border-radius: 10px; overflow: hidden; }
+  .viewer img { width: 100%; background: #000; display: block; min-height: 240px; }
+  .livebox { position: relative; }
+  .spin { position: absolute; inset: 0; display: grid; place-items: center;
+          background: #000; color: #7b8794; font-size: 13px; }
+  .viewer .bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+                 border-top: 1px solid #20262f; }
+  .viewer .bar .meta { flex: 1; }
+  .offline { padding: 60px 20px; text-align: center; color: #6b7683; }
+  .empty { padding: 60px 22px; color: #6b7683; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>открытые камеры</h1>
+  <span class="count" id="stats"></span>
+  <div class="tabs">
+    <button data-state="" class="on">открытые и закрытые</button>
+    <button data-state="open">только открытые</button>
+    <button data-state="locked">закрытые</button>
+    <button data-state="dead">мёртвые</button>
+  </div>
+  <select id="country">
+    <option value="Russia" selected>Россия</option>
+    <option value="all">все страны</option>
+  </select>
+  <input id="q" placeholder="город, провайдер, адрес">
+  <div class="pager">
+    <button id="prev">←</button>
+    <span class="pos" id="pos"></span>
+    <button id="next">→</button>
+  </div>
+</header>
+<div id="grid"></div>
+
+<dialog id="viewer">
+  <div class="viewer">
+    <div id="liveWrap"></div>
+    <div class="bar">
+      <div class="meta" id="vMeta"></div>
+      <button id="vReload">переподключить</button>
+      <button id="vCopy">копировать адрес</button>
+      <button id="vClose">закрыть</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const grid = document.getElementById("grid");
+const dlg = document.getElementById("viewer");
+const liveWrap = document.getElementById("liveWrap");
+const vMeta = document.getElementById("vMeta");
+const PAGE = 24;
+const state = { page: 0, tab: "", q: "", total: 0, cams: [], country: "Russia" };
+let current = null;
+let liveTimer = null;
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function openLive(cam) {
+  current = cam;
+  vMeta.innerHTML = `${esc(cam.label)}<br><span style="color:#7fa6c8">${esc(cam.city)}${cam.isp ? " · " + esc(cam.isp) : ""}</span><br>${esc(cam.url)}`;
+  liveWrap.innerHTML = `<div class="livebox"><img id="liveImg" src="/stream/${cam.id}" alt="">
+    <div class="spin" id="spin">подключаюсь к камере…</div></div>`;
+  const img = document.getElementById("liveImg");
+  const spin = document.getElementById("spin");
+  clearInterval(liveTimer);
+  let tries = 0;
+  liveTimer = setInterval(() => {
+    if (img.naturalWidth > 0) { spin.remove(); clearInterval(liveTimer); return; }
+    if (++tries > 40) {
+      clearInterval(liveTimer);
+      liveWrap.innerHTML = `<div class="offline">камера не отвечает или перегружена</div>`;
+    }
+  }, 300);
+  img.onerror = () => { clearInterval(liveTimer);
+    liveWrap.innerHTML = `<div class="offline">поток закрылся<br><br><button onclick="document.getElementById('vReload').click()">ещё раз</button></div>`; };
+  dlg.showModal();
+}
+
+document.getElementById("vReload").onclick = () => current && openLive(current);
+document.getElementById("vClose").onclick = () => { dlg.close(); liveWrap.innerHTML = ""; };
+document.getElementById("vCopy").onclick = () => current &&
+  navigator.clipboard.writeText(current.url).then(() => {
+    document.getElementById("vCopy").textContent = "скопировано";
+    setTimeout(() => document.getElementById("vCopy").textContent = "копировать адрес", 1200);
+  });
+dlg.addEventListener("close", () => { liveWrap.innerHTML = ""; current = null; });
+
+function card(cam) {
+  const el = document.createElement("div");
+  el.className = "card" + (cam.state === "open" ? " open" : "");
+  const badge = { open: "открыта", locked: "закрыта", new: "новая", unreach: "не отвечает" }[cam.state] || cam.state;
+  el.innerHTML = `
+    <div class="thumb">
+      <span class="badge ${esc(cam.state)}">${esc(badge)}</span>
+      <img src="${esc(cam.thumb)}?t=${Date.now()}" alt="" loading="lazy" data-id="${esc(cam.id)}">
+    </div>
+    <div class="body">
+      <div class="title">${esc(cam.label || cam.host)}</div>
+      <div class="meta">${esc(cam.host)}:${esc(cam.port)}</div>
+      ${cam.city ? `<div class="where">≈ ${esc(cam.city)}${cam.region && cam.region !== cam.city ? ", " + esc(cam.region) : ""}${cam.isp ? " · " + esc(cam.isp) : ""}
+        ${cam.lat ? `<a href="https://www.openstreetmap.org/?mlat=${cam.lat}&mlon=${cam.lon}#map=15/${cam.lat}/${cam.lon}" target="_blank" rel="noreferrer">на карте</a>` : ""}</div>` : ""}
+      ${cam.desc ? `<div class="desc">${esc(cam.desc)}</div>` : ""}
+      ${cam.svc ? `<div class="realm">${esc(cam.svc)}${cam.shell ? " · shell" : ""}${cam.stage ? " · " + esc(cam.stage) : ""}</div>` : ""}
+      <div class="actions">
+        ${cam.state === "open" ? `<button class="primary">смотреть</button>` : ""}
+        <button class="try">подобрать пароль</button>
+      </div>
+      <form><input name="user" placeholder="логин" value="admin"><input name="pass" placeholder="пароль" type="text"><button>войти</button></form>
+      <div class="status"></div>
+    </div>`;
+
+  const img = el.querySelector(".thumb img");
+  img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "msg", textContent: "нет кадра" })); };
+  el.querySelector(".thumb").onclick = () => cam.state === "open" && openLive(cam);
+  el.querySelector(".primary")?.addEventListener("click", () => openLive(cam));
+
+  const form = el.querySelector("form");
+  const status = el.querySelector(".status");
+  el.querySelector(".try").onclick = () => {
+    form.classList.toggle("show");
+    status.textContent = "";
+    status.className = "status";
+  };
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    status.textContent = "проверяю…";
+    status.className = "status";
+    const r = await fetch("/api/try", { method: "POST", body: JSON.stringify({
+      id: cam.id, user: form.user.value, pass: form.pass.value }) });
+    const d = await r.json();
+    if (d.code === 200) {
+      status.textContent = "пускает — перезагружаю карточку";
+      status.className = "status ok";
+      setTimeout(load, 700);
+    } else {
+      status.textContent = `ответ ${d.code}` + (d.realm ? ` · realm: ${d.realm}` : "");
+      status.className = "status err";
+    }
+  };
+  return el;
+}
+
+async function load() {
+  const url = `/api/cams?limit=${PAGE}&offset=${state.page * PAGE}` +
+    (state.tab ? `&state=${state.tab}` : "") +
+    (state.q ? `&q=${encodeURIComponent(state.q)}` : "") + `&country=${state.country}`;
+  const data = await (await fetch(url)).json();
+  state.total = data.total;
+  state.cams = data.cams;
+  const s = data.stats || {};
+  document.getElementById("stats").textContent =
+    `открыто ${s.open || 0} · закрыто ${s.locked || 0} · новых ${s.new || 0} · мертво ${s.dead || 0}`;
+  document.getElementById("pos").textContent =
+    state.total ? `${state.page * PAGE + 1}–${Math.min((state.page + 1) * PAGE, state.total)} из ${state.total}` : "0";
+  document.getElementById("prev").disabled = state.page === 0;
+  document.getElementById("next").disabled = (state.page + 1) * PAGE >= state.total;
+  grid.innerHTML = "";
+  if (!data.cams.length) {
+    grid.innerHTML = `<div class="empty">пусто — сначала собери список: camcollect.py source</div>`;
+    return;
+  }
+  data.cams.forEach(c => grid.append(card(c)));
+}
+
+// превью открытых карточек обновляются раз в 20 с и только на видимой вкладке
+setInterval(() => {
+  if (document.hidden) return;
+  document.querySelectorAll(".card.open .thumb img[data-id]").forEach(img => {
+    img.src = `/thumb/${img.dataset.id}?t=${Date.now()}`;
+  });
+}, 20000);
+
+const q = document.getElementById("q");
+document.getElementById("country").onchange = ev => {
+  state.country = ev.target.value;
+  state.page = 0;
+  load();
+};
+let qTimer = null;
+q.oninput = () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { state.q = q.value.trim(); state.page = 0; load(); }, 350);
+};
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  state.tab = b.dataset.state;
+  state.page = 0;
+  load();
+});
+document.getElementById("prev").onclick = () => { state.page = Math.max(0, state.page - 1); load(); window.scrollTo(0, 0); };
+document.getElementById("next").onclick = () => { state.page += 1; load(); window.scrollTo(0, 0); };
+load();
+</script>
+</body>
+</html>

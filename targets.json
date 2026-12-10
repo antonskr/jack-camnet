@@ -1,0 +1,320 @@
+[
+  {
+    "id": "37-57-110-19",
+    "ip": "37.57.110.19",
+    "port": 554,
+    "path": "/",
+    "user": "admin",
+    "pass": "admin",
+    "label": "Rtsp Server 2.0 (MJPEG)",
+    "state": "open",
+    "realm": "",
+    "shot": "shots/cam1.jpg",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kyiv City",
+      "city": "Kyiv",
+      "isp": "Triolan",
+      "lat": 50.458,
+      "lon": 30.5303
+    },
+    "desc": "MJPEG-камера 1280x720 (сервер Rtsp Server 2.0), вход по admin:admin"
+  },
+  {
+    "id": "109-86-224-18",
+    "ip": "109.86.224.18",
+    "port": 554,
+    "path": "/",
+    "user": "admin",
+    "pass": "12345",
+    "label": "H.264 ONVIF-камера",
+    "state": "open",
+    "realm": "",
+    "shot": "shots/cam3.jpg",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kharkiv Oblast",
+      "city": "Kharkiv",
+      "isp": "Triolan",
+      "lat": 49.982,
+      "lon": 36.2566
+    },
+    "desc": "H.264 ONVIF-камера 1280x960, вход по admin:12345, любой путь /stream"
+  },
+  {
+    "id": "159-224-44-250",
+    "ip": "159.224.44.250",
+    "port": 554,
+    "path": "/11",
+    "user": "",
+    "pass": "",
+    "label": "Hipcam RealServer (без пароля)",
+    "state": "open",
+    "realm": "",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kharkiv Oblast",
+      "city": "Kharkiv",
+      "isp": "Triolan",
+      "lat": 49.982,
+      "lon": 36.2566
+    },
+    "desc": "Hipcam RealServer, пускает без пароля, поток по /11 (отвечает нестабильно)"
+  },
+  {
+    "id": "176-100-11-39",
+    "ip": "176.100.11.39",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "Xiongmai HI3516EV100 за MikroTik",
+    "state": "locked",
+    "realm": "IP Camera(C9413)",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kyiv City",
+      "city": "Kyiv",
+      "isp": "Pavutina.Net Ltd",
+      "lat": 50.458,
+      "lon": 30.5303
+    },
+    "desc": "Xiongmai Sofia на HI3516EV100 (fw V4.02.R12.00035520.12012.049200, ONVIF 2.41); 554 и 8899 проброшены через MikroTik, 22/23/80 принадлежат роутеру. ONVIF без авторизации отдаёт модель и ссылку на снимок с паролем SkRVDQXs, но RTSP его не принимает"
+  },
+  {
+    "id": "178-151-26-247",
+    "ip": "178.151.26.247",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "IP Camera G4303",
+    "state": "locked",
+    "realm": "IP Camera(G4303)",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kyiv City",
+      "city": "Kyiv",
+      "isp": "Triolan",
+      "lat": 50.458,
+      "lon": 30.5303
+    },
+    "desc": "китайская IP-камера G4303, Digest-аутентификация, дефолт не подошёл"
+  },
+  {
+    "id": "109-86-55-105",
+    "ip": "109.86.55.105",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "IP Camera E8472",
+    "state": "locked",
+    "realm": "IP Camera(E8472)",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kyiv City",
+      "city": "Kyiv",
+      "isp": "Triolan",
+      "lat": 50.458,
+      "lon": 30.5303
+    },
+    "desc": "китайская IP-камера E8472, Digest-аутентификация, дефолт не подошёл"
+  },
+  {
+    "id": "109-87-22-47",
+    "ip": "109.87.22.47",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "Surveillance Server 1080p",
+    "state": "locked",
+    "realm": "Surveillance Server",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kharkiv Oblast",
+      "city": "Kharkiv",
+      "isp": "Triolan",
+      "lat": 49.982,
+      "lon": 36.2566
+    },
+    "desc": "регистратор Surveillance Server, поток 1080p 4096 kbps, Digest"
+  },
+  {
+    "id": "195-158-87-178",
+    "ip": "195.158.87.178",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "Rtsp Server 1280x720",
+    "state": "locked",
+    "realm": "Surveillance Server",
+    "shot": "",
+    "geo": {
+      "country": "Malta",
+      "regionName": "Saint John",
+      "city": "San Gwann",
+      "isp": "Terranet Ltd",
+      "lat": 35.9099,
+      "lon": 14.4748
+    },
+    "desc": "регистратор Surveillance Server, поток 720p 4096 kbps, Digest"
+  },
+  {
+    "id": "178-150-176-176",
+    "ip": "178.150.176.176",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "H264DVR",
+    "state": "locked",
+    "realm": "H264DVR 1.0",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kharkiv Oblast",
+      "city": "Kharkiv",
+      "isp": "Triolan",
+      "lat": 49.982,
+      "lon": 36.2566
+    },
+    "desc": "видеорегистратор H264DVR 1.0, Digest"
+  },
+  {
+    "id": "159-224-176-134",
+    "ip": "159.224.176.134",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "RTSP SERVER",
+    "state": "locked",
+    "realm": "RTSP SERVER",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kyiv City",
+      "city": "Kyiv",
+      "isp": "Triolan",
+      "lat": 50.458,
+      "lon": 30.5303
+    },
+    "desc": "безымянный RTSP-сервер с Digest, типовой путь /live/ch0"
+  },
+  {
+    "id": "178-151-79-213",
+    "ip": "178.151.79.213",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "RTSP SERVER",
+    "state": "locked",
+    "realm": "RTSP SERVER",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kharkiv Oblast",
+      "city": "Kharkiv",
+      "isp": "Triolan",
+      "lat": 49.982,
+      "lon": 36.2566
+    },
+    "desc": "безымянный RTSP-сервер с Digest, типичный NVR"
+  },
+  {
+    "id": "93-127-119-124",
+    "ip": "93.127.119.124",
+    "port": 554,
+    "path": "/",
+    "user": "",
+    "pass": "",
+    "label": "камера с Basic-авторизацией",
+    "state": "locked",
+    "realm": "/",
+    "shot": "",
+    "geo": {
+      "country": "Ukraine",
+      "regionName": "Kyiv City",
+      "city": "Kyiv",
+      "isp": "PRIVATE JOINT-STOCK COMPANY \"FARLEP-INVEST\"",
+      "lat": 50.458,
+      "lon": 30.5303
+    },
+    "desc": "камера с Basic-авторизацией, realm /"
+  },
+  {
+    "id": "89-222-252-228-8090",
+    "ip": "89.222.252.228",
+    "port": 8090,
+    "path": "/shot.jpg",
+    "url": "http://89.222.252.228:8090/shot.jpg",
+    "user": "",
+    "pass": "",
+    "label": "IP Webcam, 640x480",
+    "state": "open",
+    "realm": "IP Webcam",
+    "shot": "shots/ru_mytishchi_8090.jpg",
+    "geo": {
+      "country": "Russia",
+      "regionName": "Moscow Oblast",
+      "city": "Mytishchi",
+      "isp": "AS34123 Netorn LLC",
+      "lat": 55.911,
+      "lon": 37.7296
+    },
+    "desc": "Android-телефон с IP Webcam 0.4. /shot.jpg открыт без пароля, микрофон /audio.wav и /audio.opus тоже. RTSP на 8100/8200 закрыт Digest, дефолтные пары не подошли"
+  },
+  {
+    "id": "89-222-252-228-8110",
+    "ip": "89.222.252.228",
+    "port": 8110,
+    "path": "/shot.jpg",
+    "url": "http://89.222.252.228:8110/shot.jpg",
+    "user": "",
+    "pass": "",
+    "label": "IP Webcam, 800x600",
+    "state": "open",
+    "realm": "IP Webcam",
+    "shot": "shots/ru_mytishchi_8110.jpg",
+    "geo": {
+      "country": "Russia",
+      "regionName": "Moscow Oblast",
+      "city": "Mytishchi",
+      "isp": "AS34123 Netorn LLC",
+      "lat": 55.911,
+      "lon": 37.7296
+    },
+    "desc": "второй сервер того же телефона (другая камера), /shot.jpg открыт, вход на /videofeed и /sensors.json не пройден"
+  },
+  {
+    "id": "5-149-155-88-8082",
+    "ip": "5.149.155.88",
+    "port": 8082,
+    "path": "/cgi-bin/snapshot.cgi",
+    "url": "http://5.149.155.88:8082/cgi-bin/snapshot.cgi",
+    "user": "",
+    "pass": "",
+    "label": "DVR 704x576 thttpd",
+    "state": "open",
+    "realm": "",
+    "shot": "shots/ru_spb_dvr.jpg",
+    "geo": {
+      "country": "Russia",
+      "regionName": "St. Petersburg",
+      "city": "Saint Petersburg",
+      "isp": "AS201551 V Online LLC",
+      "lat": 59.93,
+      "lon": 30.35
+    },
+    "desc": "видеорегистратор: /cgi-bin/snapshot.cgi без пароля, веб-панель /view/login.html (admin, дефолты не подошли), RTSP-портов нет"
+  }
+]
